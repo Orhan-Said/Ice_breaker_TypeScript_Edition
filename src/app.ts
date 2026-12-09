@@ -1,44 +1,65 @@
-import "dotenv/config";
-import path from "path";
-import express, { Request, Response } from "express";
-import fileUpload from "express-fileupload";
-import { iceBreakWith } from "./ice-breaker.js";
+import { fileURLToPath } from "node:url";
+import express, { type NextFunction, type Request, type Response } from "express";
+import { z } from "zod";
+import type { Mode } from "./config.js";
+import { AppError } from "./errors.js";
+import type { IceBreakWith } from "./iceBreaker.js";
+import { FIXTURE_NAMES } from "./providers/fixtureData.js";
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+/** `public/` sits next to `src/` and `dist/`, so this resolves from either. */
+export const PUBLIC_DIR = fileURLToPath(new URL("../public/", import.meta.url));
 
-// Middleware to parse form data
-app.use(fileUpload()); // or use express.urlencoded() if you prefer
+export const NameSchema = z
+  .string({ error: "Enter a name." })
+  .trim()
+  .min(2, "Enter a name of at least 2 characters.")
+  .max(100, "Names are limited to 100 characters.")
+  .regex(/^[\p{L}\p{M}][\p{L}\p{M}\s.'-]*$/u, "Use letters, spaces, dots, hyphens and apostrophes only.");
 
-// Serve the index.html from templates
-app.get("/", (_req: Request, res: Response) => {
-  // You can also consider serving it from a static dir
-  res.sendFile(path.join(__dirname, "..", "templates", "index.html"));
-});
+export interface AppOptions {
+  mode: Mode;
+  iceBreakWith: IceBreakWith;
+  /** Shown on the page so a demo with the fake model is labelled as one. */
+  modelName?: string;
+  log?: (message: string, error?: unknown) => void;
+}
 
-// Handle POST /process
-app.post("/process", async (req: Request, res: Response) => {
-  try {
-    const name = (req.files?.name || req.body.name || "") as string;
-    // If using express-fileupload, you might do something else.
-    // Or if using body-parser, it's simply req.body.name.
+export function createApp({ mode, iceBreakWith, modelName, log = console.error }: AppOptions) {
+  const app = express();
+  app.disable("x-powered-by");
+  app.use(express.urlencoded({ extended: false, limit: "4kb" }));
+  app.use(express.json({ limit: "4kb" }));
+  app.use(express.static(PUBLIC_DIR));
 
-    const { summary, profilePicUrl } = await iceBreakWith(name);
+  app.get("/api/info", (_req: Request, res: Response) => {
+    res.json({ mode, model: modelName ?? null, fixtureNames: mode === "fixture" ? FIXTURE_NAMES : [] });
+  });
 
-    return res.json({
-      summary_and_facts: {
-        summary: summary.summary,
-        facts: summary.facts,
-      },
-      picture_url: profilePicUrl,
-    });
-  } catch (error) {
-    console.error("Error in /process route:", error);
-    res.status(500).json({ error: "Something went wrong" });
-  }
-});
+  app.post("/process", async (req: Request, res: Response) => {
+    const name = NameSchema.safeParse((req.body as { name?: unknown } | undefined)?.name);
+    if (!name.success) {
+      res.status(400).json({ error: { code: "invalid_name", message: name.error.issues[0].message } });
+      return;
+    }
+    const result = await iceBreakWith(name.data);
+    res.json({ mode, ...result });
+  });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+  app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) return next(error);
+    if (error instanceof AppError) {
+      if (error.status >= 500) log(`${error.name}: ${error.message}`, error.cause);
+      res.status(error.status).json({ error: { code: error.code, message: error.message } });
+      return;
+    }
+    const status = (error as { status?: unknown })?.status;
+    if (typeof status === "number" && status >= 400 && status < 500) {
+      res.status(status).json({ error: { code: "bad_request", message: "Bad request." } });
+      return;
+    }
+    log("Unexpected error in request", error);
+    res.status(500).json({ error: { code: "internal_error", message: "Something went wrong." } });
+  });
+
+  return app;
+}

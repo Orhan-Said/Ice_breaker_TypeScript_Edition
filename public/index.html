@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ice Breaker</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <p id="mode-banner" class="banner" role="note" hidden></p>
+    <header>
+      <h1>Ice Breaker</h1>
+      <p class="lede">Type a name. Get a short summary, a few facts and some first-message openers.</p>
+      <form id="name-form">
+        <label for="name">Full name</label>
+        <div class="row">
+          <input id="name" type="text" name="name" placeholder="Ada Sample" autocomplete="off" required />
+          <button id="magic-button" type="submit">Break the ice</button>
+        </div>
+      </form>
+    </header>
+
+    <div id="spinner" class="spinner" role="status" aria-live="polite" hidden>Looking them up...</div>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <main id="result" hidden>
+      <section class="person">
+        <img id="profile-pic" alt="" width="120" height="120" hidden />
+        <div>
+          <h2 id="person-name"></h2>
+          <p id="person-headline" class="muted"></p>
+          <p id="person-label" class="tag" hidden></p>
+        </div>
+      </section>
+      <section>
+        <h3>Summary</h3>
+        <p id="summary"></p>
+      </section>
+      <section>
+        <h3>Interesting facts</h3>
+        <div id="facts"></div>
+      </section>
+      <section>
+        <h3>Ice breakers</h3>
+        <div id="ice-breakers"></div>
+      </section>
+      <p id="warnings" class="warning" hidden></p>
+      <p id="sources" class="muted small"></p>
+    </main>
+
+    <script type="module">
+      import { init } from "/render.js";
+      init(document);
+    </script>
+  </body>
+</html>

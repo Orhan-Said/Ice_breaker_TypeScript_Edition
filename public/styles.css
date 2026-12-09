@@ -1,0 +1,97 @@
+:root {
+  color-scheme: light dark;
+  --fg: #1d2024;
+  --muted: #5d6670;
+  --bg: #fafaf7;
+  --card: #ffffff;
+  --accent: #2f6f73;
+  --on-accent: #ffffff;
+  --warn-bg: #fff4d6;
+  --err-bg: #fde4e4;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e8eaed;
+    --muted: #a4acb5;
+    --bg: #15171a;
+    --card: #1e2125;
+    --accent: #6cc3c8;
+    --on-accent: #10292b;
+    --warn-bg: #3a3218;
+    --err-bg: #3d1f1f;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 44rem;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+h1 { margin: 0.5rem 0 0.25rem; }
+h2 { margin: 0; }
+h3 { margin: 1.5rem 0 0.5rem; font-size: 1.05rem; }
+
+.lede, .muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+
+label { display: block; font-weight: 600; margin: 1rem 0 0.25rem; }
+.row { display: flex; gap: 0.5rem; }
+input {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--fg);
+}
+button {
+  padding: 0.6rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: progress; }
+
+.banner {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: var(--warn-bg);
+  font-size: 0.9rem;
+}
+
+.spinner { margin-top: 1.5rem; color: var(--muted); }
+.error { margin-top: 1.5rem; padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--err-bg); }
+.warning { padding: 0.5rem 0.75rem; border-radius: 6px; background: var(--warn-bg); }
+
+main {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border-radius: 10px;
+  background: var(--card);
+}
+.person { display: flex; gap: 1rem; align-items: center; }
+.person img { border-radius: 50%; object-fit: cover; }
+.tag {
+  display: inline-block;
+  margin: 0.25rem 0 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--muted);
+  font-size: 0.8rem;
+}
+li { margin-bottom: 0.35rem; }
+[hidden] { display: none !important; }
