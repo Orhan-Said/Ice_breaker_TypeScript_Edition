@@ -2,6 +2,8 @@
 .env
 node_modules
 /dist
+/coverage
+/.scratch
 
 # mac files
 .DS_Store
@@ -11,3 +13,4 @@ yarn-error.log
 # vscode files
 .vscode
 *.code-workspace
+/.vitest
